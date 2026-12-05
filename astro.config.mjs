@@ -18,7 +18,7 @@ export default defineConfig({
   // so match the URL path exactly; /services/ai-training/ and /services/digital-projects/ are real pages and stay in (CD-261117-3).
   integrations: PROD ? [sitemap({ filter: (page) => { const path = new URL(page).pathname.replace(/\/$/, '');
     // Draft routes (src/draft.mjs) are noindex, so they stay out of the sitemap until removed from that list (CD-261117-5).
-    return !/^\/(home|chat-bots|websites|ai-training|digital-projects)$/.test(path) && !isDraftRoute(new URL(page).pathname, BASE); } })] : [],
+    return !/^\/(home|chat-bots|websites|ai-training|digital-projects)$/.test(path) && !path.startsWith('/geesrecipes') && !isDraftRoute(new URL(page).pathname, BASE); } })] : [],
   // GitHub Pages fallback for old Google Sites paths (meta-refresh, not true 301s). Prod only.
   redirects: PROD ? {
     '/home': '/',
