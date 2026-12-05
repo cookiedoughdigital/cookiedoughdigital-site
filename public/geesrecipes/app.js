@@ -1,4 +1,4 @@
-// Gee's Recipes - private test front end (phone-only, 390x844).
+// Gee's Recipes - private test front end (phone-first, max-width 430px).
 const $app = document.getElementById('app');
 const qp = new URLSearchParams(location.search);
 if (qp.get('role')) localStorage.setItem('gr_role', qp.get('role'));
@@ -25,7 +25,7 @@ const ic = {
   home: '<svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
   plus: '<svg width="30" height="30" viewBox="0 0 24 24" style="stroke-width:2.8"><path d="M12 5v14M5 12h14"/></svg>',
   back: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
-  chev: '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  chev: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   edit: '<svg width="16" height="16" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>',
   user: '<svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>',
   flag: '<svg width="12" height="12" viewBox="0 0 24 24" style="stroke-width:2.4;stroke:currentColor;fill:currentColor"><path d="M5 3v18"/><path d="M5 4h11l-2 4 2 4H5"/></svg>',
@@ -35,6 +35,28 @@ function img(el, urls) {
     t.onload = () => { el.style.backgroundImage = `url("${u}")`; el.classList.add('has'); el.classList.remove('nop'); };
     t.onerror = next; t.src = u; };
   next();
+}
+function bindImgFallback(el) {
+  el.addEventListener('error', function onerr() {
+    let rest = [];
+    try { rest = JSON.parse(el.getAttribute('data-fallbacks') || '[]'); } catch (e) { rest = []; }
+    if (!rest.length) { el.removeEventListener('error', onerr); el.removeAttribute('src'); el.classList.add('nop'); return; }
+    el.setAttribute('data-fallbacks', JSON.stringify(rest.slice(1)));
+    el.src = rest[0];
+  });
+}
+function photoImg(urls, opts) {
+  opts = opts || {};
+  const alt = opts.alt || '';
+  const w = opts.w || 56, h = opts.h || 56;
+  const cls = opts.cls || 'thumb';
+  if (!urls || !urls.length) {
+    return `<div class="${cls} nop" role="img" aria-label="${esc(alt || 'No dish photo yet')}"></div>`;
+  }
+  const loading = opts.eager ? 'eager' : 'lazy';
+  const prio = opts.high ? ' fetchpriority="high"' : '';
+  const rest = esc(JSON.stringify(urls.slice(1)));
+  return `<img class="${cls}" src="${esc(urls[0])}" alt="${esc(alt)}" width="${w}" height="${h}" loading="${loading}" decoding="async"${prio} data-fallbacks='${rest}'>`;
 }
 const wordmark = () => `<div class="wm" style="font-size:30px"><b>Gee's</b> <span>Recipes</span></div>`;
 function roleChip() {
@@ -139,20 +161,23 @@ async function browse() {
    <div class="search ${state.q ? 'active' : ''}">${ic.search}<label class="sr-only" for="q">Search recipes or ingredients</label><input id="q" type="search" placeholder="Search recipes or ingredients" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></div>
    ${isAdmin() && !window.GEES_PREVIEW ? `<div style="padding:0 20px 4px"><button type="button" class="reload" id="reload-fixture">Refresh from sheet</button></div>` : ''}
    ${state.q ? `<div class="scope"><button type="button" class="chip ${state.scope!=='name'?'sel':''}" data-scope="all" aria-pressed="${state.scope!=='name'}">Names + ingredients</button><button type="button" class="chip ${state.scope==='name'?'sel':''}" data-scope="name" aria-pressed="${state.scope==='name'}">Names only</button></div>` : ''}
-   <div class="chips" role="tablist" aria-label="Recipe type">${typeChip('All', !state.type)}${top.map(t => typeChip(t.type, state.type===t.type)).join('')}</div>
+   <div class="chips" role="group" aria-label="Recipe type">${typeChip('All', !state.type)}${top.map(t => typeChip(t.type, state.type===t.type)).join('')}</div>
    <div class="sechead"><h2>${esc(state.type || 'All recipes')}</h2><small>${state.recipes.length} recipes</small></div>`;
   let last = '';
+  let seen = 0;
   for (const r of state.recipes) {
     const L = (r.name.replace(/^\W+/, '')[0] || '#').toUpperCase();
     if (L !== last) { html += `<div class="letter">${L}</div>`; last = L; }
-    html += `<div class="row" data-id="${r.id}"><div class="thumb nop" role="img" aria-label="${esc(r.photos && r.photos.length ? 'Photo of '+r.name : 'No dish photo yet')}" data-photos='${esc(JSON.stringify(r.photos))}'></div>
-      <div class="t"><b>${esc(r.name)} ${reviewBadge(r.status, 'list')}</b><small>${esc(r.caption || r.type)}</small></div>${ic.chev}</div>`;
+    const eager = seen < 6;
+    const alt = (r.photos && r.photos.length) ? ('Photo of ' + r.name) : 'No dish photo yet';
+    html += `<a class="row" href="#/r/${esc(r.id)}">${photoImg(r.photos || [], {eager, high: seen === 0, alt, w:56, h:56})}
+      <div class="t"><b>${esc(r.name)} ${reviewBadge(r.status, 'list')}</b><small>${esc(r.caption || r.type)}</small></div>${ic.chev}</a>`;
+    seen++;
   }
   if (!state.recipes.length) html += `<div class="empty">No recipes match${state.q ? ' “'+esc(state.q)+'”' : ''}.</div>`;
   $app.innerHTML = html + `</div>` + nav('home');
   bindCommon();
-  $app.querySelectorAll('.thumb').forEach(t => img(t, JSON.parse(t.dataset.photos)));
-  $app.querySelectorAll('.row').forEach(r => r.onclick = () => (location.hash = '#/r/' + r.dataset.id));
+  $app.querySelectorAll('img[data-fallbacks]').forEach(bindImgFallback);
   $app.querySelectorAll('[data-type]').forEach(c => c.onclick = () => { state.type = (c.dataset.type && c.dataset.type !== 'All') ? c.dataset.type : ''; browse(); });
   $app.querySelectorAll('[data-scope]').forEach(c => c.onclick = () => { state.scope = c.dataset.scope; browse(); });
   const q = document.getElementById('q'); let tm;
@@ -182,7 +207,10 @@ async function recipe(id, servings) {
   const done = state.done[id] || (state.done[id] = new Set());
   const base = r.base_servings, n = r.servings;
   const hasPhoto = !!(r.photos && r.photos.length);
-  $app.innerHTML = `<div class="screen nonav"><div class="hero nop" id="hero" role="img" aria-label="${esc(hasPhoto ? 'Dish photo of '+r.name : 'No dish photo yet')}"><div class="plate"></div>
+  const heroPhoto = hasPhoto
+    ? photoImg(r.photos, {eager:true, high:true, alt:'Dish photo of '+r.name, w:1000, h:1000, cls:'hero-photo'})
+    : '<div class="plate"></div>';
+  $app.innerHTML = `<div class="screen nonav"><div class="hero ${hasPhoto ? 'has' : 'nop'}" id="hero">${heroPhoto}
      <div class="top"><button class="round" data-go="#/" aria-label="Back to recipes">${ic.back}</button>${isAdmin() ? `<button class="pill" style="border:0" data-go="#/e/${r.id}">${ic.edit}&nbsp;Edit</button>` : '<span class="chip-role viewer" style="height:30px;font-size:13px">Read-only</span>'}</div>
      ${isAdmin() ? `<button class="pill change" data-go="#/e/${r.id}">Change photo</button>` : ''}</div>
    <div class="rtitle"><h1>${esc(r.name)} ${reviewBadge(r.status, 'detail')}</h1></div>
@@ -198,7 +226,7 @@ async function recipe(id, servings) {
    ${r.description ? `<div class="h2">About</div><div class="step"><span>${esc(r.description)}</span></div>` : ''}
    <div style="height:60px"></div></div><div class="homebar"></div>`;
   bindCommon();
-  img(document.getElementById('hero'), r.photos);
+  $app.querySelectorAll('img[data-fallbacks]').forEach(bindImgFallback);
   const go = s => recipe(id, Math.max(1, Math.min(48, s)));
   document.getElementById('dec').onclick = () => go(n - 1);
   document.getElementById('inc').onclick = () => go(n + 1);
