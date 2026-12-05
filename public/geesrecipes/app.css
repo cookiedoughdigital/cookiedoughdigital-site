@@ -1,22 +1,26 @@
 /* App layer on top of Jason's D3 stylesheet (base_d3.css, copied unchanged except removing the unused handwriting font). */
-html,body{margin:0;background:var(--cream)}
-body{width:390px;height:844px;overflow:hidden;margin:0 auto;position:relative}
-#app{position:absolute;inset:0}
+html,body{margin:0;background:var(--cream);overflow-x:hidden}
+body{width:100%;max-width:430px;min-height:100dvh;height:auto;overflow-x:hidden;overflow-y:hidden;margin:0 auto;position:relative}
+#app{position:absolute;inset:0;width:100%;max-width:430px}
 .screen{position:absolute;left:0;right:0;top:0;bottom:88px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .screen.nonav{bottom:0}.screen.withbar{bottom:128px}
 .screen::-webkit-scrollbar{display:none}
 .topbar{padding-top:18px}
 .wm{font-size:30px}
 .role-btn{border:0;font-family:inherit;cursor:pointer}
-.search input{border:0;background:transparent;font:inherit;color:var(--ink);flex:1;outline:0;min-width:0}
-.chips{overflow-x:auto;scrollbar-width:none;padding-right:20px}.chips::-webkit-scrollbar{display:none}
+.search input{border:0;background:transparent;font:inherit;color:var(--ink);flex:1;outline:none;min-width:0}
+.search input:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.search:has(input:focus-visible){outline:3px solid var(--pen);outline-offset:2px;border-color:var(--pen)}
+.chips{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;max-width:100%;box-sizing:border-box}.chips::-webkit-scrollbar{display:none}
 .chip{cursor:pointer;font-family:inherit}
 .row{cursor:pointer}
 .thumb{background:#C3D4BE;background-size:cover;background-position:center;overflow:hidden}
+img.thumb{object-fit:cover;display:block;background:#C3D4BE}
 .thumb.nop:after{display:block}.thumb.has:after{display:none}
 .flagdot{display:inline-block;width:9px;height:9px;border-radius:5px;background:#E0A800;margin-left:6px}
 .nav .it,.nav .add{cursor:pointer;background:none;border:0;font-family:inherit}
 .hero{height:220px;background-size:cover;background-position:center}
+.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .hero .plate{display:block}.hero.nop{background-color:#C3D4BE}.hero.has .plate{display:none}
 .hero .top{position:absolute;left:14px;right:14px;top:16px;display:flex;justify-content:space-between}
 .round{border:0;cursor:pointer}
@@ -82,7 +86,10 @@ button:focus:not(:focus-visible),input:focus:not(:focus-visible){outline:none}
 .row .t b{white-space:normal;overflow-wrap:anywhere;display:flex;align-items:flex-start}
 .row .t small{white-space:normal}
 .ing .nm,.ing .am,.rtitle h1{overflow-wrap:anywhere}
-.screen,.rtitle,body,#app{max-width:390px;overflow-x:hidden}
+.screen,.rtitle,body,#app{max-width:430px;overflow-x:hidden}
+a.row:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:12px}
+.sechead h2{min-width:0;overflow-wrap:anywhere;flex:1}
+.sechead small{flex:none}
 
 /* Contrast: ingredient flags use navy (D3), not gold. Subtle Needs-review uses darker red on cream (7.39:1). */
 .ing .fl{color:var(--ink)}
