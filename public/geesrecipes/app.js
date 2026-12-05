@@ -6,6 +6,8 @@ let role = localStorage.getItem('gr_role') || 'viewer';
 if (window.GEES_PREVIEW) role = 'viewer';
 const isAdmin = () => role === 'admin';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const displayName = s => String(s ?? '').replace(/Cook TImes/g, 'Cook Times');
+const SHARE_URL = 'https://www.cookiedoughdigital.com/geesrecipes/';
 const PASTEL = {All:'#C4E2DA',Appetizers:'#F7CDA6',Breads:'#F5E39B',Bread:'#F5E39B','Breadings & Batters':'#F5E39B',Casseroles:'#C3E0B8',Desserts:'#BBD6EC',Marinades:'#EDC2D8',Proteins:'#D8CAEE',Sauces:'#F4BBB2',Soups:'#C4E2DA',Vegetables:'#C3E0B8',Starches:'#F5E39B',Seasonings:'#EDC2D8',Seasoning:'#EDC2D8',Salad:'#C3E0B8'};
 const TILE = ['#F7CDA6','#C3E0B8','#BBD6EC','#F4BBB2','#D8CAEE','#F5E39B'];
 function pastel(type){ if (PASTEL[type]) return PASTEL[type]; let n=0; for (const c of type||'') n=(n*31+c.charCodeAt(0))>>>0; return TILE[n%TILE.length]; }
@@ -29,6 +31,8 @@ const ic = {
   edit: '<svg width="16" height="16" viewBox="0 0 24 24" style="stroke-width:2.6"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>',
   user: '<svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>',
   flag: '<svg width="12" height="12" viewBox="0 0 24 24" style="stroke-width:2.4;stroke:currentColor;fill:currentColor"><path d="M5 3v18"/><path d="M5 4h11l-2 4 2 4H5"/></svg>',
+  qr: '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="5.2" y="5.2" width="2.6" height="2.6"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="16.2" y="5.2" width="2.6" height="2.6"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="5.2" y="16.2" width="2.6" height="2.6"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM17.5 17.5h3v3h-3z"/></svg>',
+  close: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 };
 function img(el, urls) {
   let i = 0; const next = () => { if (i >= urls.length) return; const t = new Image(); const u = urls[i++];
@@ -64,9 +68,11 @@ function roleChip() {
   return `<button class="chip-role role-btn ${role}" id="rolebtn" title="Test only: switch role">${ic.user}${isAdmin() ? 'Admin · Gary' : 'Viewer · read-only'}</button>`;
 }
 function nav(active) {
-  return `<div class="nav" role="navigation" aria-label="Main"><button class="it ${active === 'home' ? 'on' : ''}" data-go="#/">${ic.home}<span>Recipes</span></button>
-   ${isAdmin() ? `<button class="add" data-go="#/add"><div class="fab">${ic.plus}</div>Add recipe</button>` : '<div style="width:84px"></div>'}
-   <button class="it" id="focus-search">${ic.search}Search</button></div><div class="homebar"></div>`;
+  const add = isAdmin() ? `<button type="button" class="add" data-go="#/add"><div class="fab">${ic.plus}</div>Add recipe</button>` : '';
+  return `<div class="nav" role="navigation" aria-label="Main"><button type="button" class="it ${active === 'home' ? 'on' : ''}" data-go="#/">${ic.home}<span>Recipes</span></button>
+   ${add}
+   <button type="button" class="it" id="focus-search">${ic.search}<span>Search</span></button>
+   <button type="button" class="it" id="open-share" aria-haspopup="dialog" aria-controls="share-modal" aria-expanded="false">${ic.qr}<span>Share</span></button></div><div class="homebar"></div>`;
 }
 function bindCommon() {
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => (location.hash = b.dataset.go));
@@ -74,6 +80,92 @@ function bindCommon() {
   if (rb && !window.GEES_PREVIEW) rb.onclick = () => { role = isAdmin() ? 'viewer' : 'admin'; localStorage.setItem('gr_role', role); route(); };
   const fs = document.getElementById('focus-search');
   if (fs) fs.onclick = () => { location.hash = '#/'; setTimeout(() => document.getElementById('q')?.focus(), 50); };
+  const sh = document.getElementById('open-share');
+  if (sh) sh.onclick = ev => { ev.preventDefault(); openShare(sh); };
+}
+let shareLastFocus = null;
+function shareFocusables() {
+  const panel = document.getElementById('share-panel');
+  if (!panel) return [];
+  return [...panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter(el => !el.disabled && el.getAttribute('aria-hidden') !== 'true');
+}
+function onShareKey(e) {
+  if (e.key === 'Escape') { e.preventDefault(); closeShare(); return; }
+  if (e.key !== 'Tab') return;
+  const f = shareFocusables();
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+function ensureShareModal() {
+  let modal = document.getElementById('share-modal');
+  if (modal) return modal;
+  modal = document.createElement('div');
+  modal.id = 'share-modal';
+  modal.className = 'share-modal';
+  modal.hidden = true;
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'share-title');
+  modal.innerHTML = `<div class="share-backdrop" data-share-close="1"></div>
+    <div class="share-panel" id="share-panel" role="document" tabindex="-1">
+      <button type="button" class="share-close" id="share-close" aria-label="Close">${ic.close}</button>
+      <p id="share-title" class="share-title">Scan to open Gee’s Recipes</p>
+      <img class="share-qr" src="Gees_recipes_QR.png" width="260" height="259" alt="QR code that opens Gee’s Recipes at cookiedoughdigital.com/geesrecipes/">
+      <button type="button" class="btn sec" id="share-copy">Copy link</button>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.querySelector('[data-share-close]').addEventListener('click', closeShare);
+  document.getElementById('share-close').addEventListener('click', closeShare);
+  document.getElementById('share-copy').addEventListener('click', copyShareLink);
+  return modal;
+}
+function openShare(btn) {
+  const modal = ensureShareModal();
+  shareLastFocus = btn || document.getElementById('open-share') || document.activeElement;
+  modal.hidden = false;
+  if (shareLastFocus && shareLastFocus.setAttribute) shareLastFocus.setAttribute('aria-expanded', 'true');
+  document.addEventListener('keydown', onShareKey);
+  const panel = document.getElementById('share-panel');
+  (document.getElementById('share-close') || panel).focus();
+}
+function closeShare() {
+  const modal = document.getElementById('share-modal');
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  document.removeEventListener('keydown', onShareKey);
+  const btn = document.getElementById('open-share');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+  const copy = document.getElementById('share-copy');
+  if (copy) copy.textContent = 'Copy link';
+  (shareLastFocus || btn)?.focus();
+}
+async function copyShareLink() {
+  const btn = document.getElementById('share-copy');
+  const ok = () => { if (btn) btn.textContent = 'Link copied'; };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(SHARE_URL);
+      ok();
+      return;
+    }
+  } catch (e) { /* fall through */ }
+  const ta = document.createElement('textarea');
+  ta.value = SHARE_URL;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    if (document.execCommand('copy')) ok();
+    else window.prompt('Copy this link', SHARE_URL);
+  } catch (e) {
+    window.prompt('Copy this link', SHARE_URL);
+  }
+  ta.remove();
 }
 function reviewBadge(status, where) {
   if (status !== 'Needs review') return '';
@@ -166,12 +258,12 @@ async function browse() {
   let last = '';
   let seen = 0;
   for (const r of state.recipes) {
-    const L = (r.name.replace(/^\W+/, '')[0] || '#').toUpperCase();
+    const L = (displayName(r.name).replace(/^\W+/, '')[0] || '#').toUpperCase();
     if (L !== last) { html += `<div class="letter">${L}</div>`; last = L; }
     const eager = seen < 6;
-    const alt = (r.photos && r.photos.length) ? ('Photo of ' + r.name) : 'No dish photo yet';
+    const alt = (r.photos && r.photos.length) ? ('Photo of ' + displayName(r.name)) : 'No dish photo yet';
     html += `<a class="row" href="#/r/${esc(r.id)}">${photoImg(r.photos || [], {eager, high: seen === 0, alt, w:56, h:56})}
-      <div class="t"><b>${esc(r.name)} ${reviewBadge(r.status, 'list')}</b><small>${esc(r.caption || r.type)}</small></div>${ic.chev}</a>`;
+      <div class="t"><b>${esc(displayName(r.name))} ${reviewBadge(r.status, 'list')}</b><small>${esc(r.caption || r.type)}</small></div>${ic.chev}</a>`;
     seen++;
   }
   if (!state.recipes.length) html += `<div class="empty">No recipes match${state.q ? ' “'+esc(state.q)+'”' : ''}.</div>`;
@@ -208,12 +300,12 @@ async function recipe(id, servings) {
   const base = r.base_servings, n = r.servings;
   const hasPhoto = !!(r.photos && r.photos.length);
   const heroPhoto = hasPhoto
-    ? photoImg(r.photos, {eager:true, high:true, alt:'Dish photo of '+r.name, w:1000, h:1000, cls:'hero-photo'})
+    ? photoImg(r.photos, {eager:true, high:true, alt:'Dish photo of '+displayName(r.name), w:1000, h:1000, cls:'hero-photo'})
     : '<div class="plate"></div>';
   $app.innerHTML = `<div class="screen nonav"><div class="hero ${hasPhoto ? 'has' : 'nop'}" id="hero">${heroPhoto}
      <div class="top"><button class="round" data-go="#/" aria-label="Back to recipes">${ic.back}</button>${isAdmin() ? `<button class="pill" style="border:0" data-go="#/e/${r.id}">${ic.edit}&nbsp;Edit</button>` : '<span class="chip-role viewer" style="height:30px;font-size:13px">Read-only</span>'}</div>
      ${isAdmin() ? `<button class="pill change" data-go="#/e/${r.id}">Change photo</button>` : ''}</div>
-   <div class="rtitle"><h1>${esc(r.name)} ${reviewBadge(r.status, 'detail')}</h1></div>
+   <div class="rtitle"><h1>${esc(displayName(r.name))} ${reviewBadge(r.status, 'detail')}</h1></div>
    <div class="type-row"><span class="chip pastel" style="background:${pastel(r.type)};border-color:rgba(30,42,68,.12)">${esc(r.type)}</span>${r.caption ? `<span style="font-size:14px;font-weight:700;color:var(--cocoa)">${esc(r.caption)}</span>` : ''}${r.yield_ ? `<span style="font-size:14px;font-weight:700;color:var(--cocoa)">Yield: ${esc(r.yield_)}</span>` : ''}</div>
    ${r.flags ? `<div class="notice ${isAdmin() ? 'admin-flag' : 'viewer-flag'}"><b>Needs review.</b> ${isAdmin() ? esc(r.flags).slice(0, 360) : 'This recipe still has open notes for Gary to look at. You can still use it.'}</div>` : ''}
    <div class="card servings"><div><div class="lbl">Servings</div><button class="reset" id="reset">Reset to ${base}</button></div>
