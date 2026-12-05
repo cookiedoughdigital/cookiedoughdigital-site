@@ -1,0 +1,122 @@
+/* App layer on top of Jason's D3 stylesheet (base_d3.css, copied unchanged except removing the unused handwriting font). */
+html,body{margin:0;background:var(--cream)}
+body{width:390px;height:844px;overflow:hidden;margin:0 auto;position:relative}
+#app{position:absolute;inset:0}
+.screen{position:absolute;left:0;right:0;top:0;bottom:88px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.screen.nonav{bottom:0}.screen.withbar{bottom:128px}
+.screen::-webkit-scrollbar{display:none}
+.topbar{padding-top:18px}
+.wm{font-size:30px}
+.role-btn{border:0;font-family:inherit;cursor:pointer}
+.search input{border:0;background:transparent;font:inherit;color:var(--ink);flex:1;outline:0;min-width:0}
+.chips{overflow-x:auto;scrollbar-width:none;padding-right:20px}.chips::-webkit-scrollbar{display:none}
+.chip{cursor:pointer;font-family:inherit}
+.row{cursor:pointer}
+.thumb{background:#C3D4BE;background-size:cover;background-position:center;overflow:hidden}
+.thumb.nop:after{display:block}.thumb.has:after{display:none}
+.flagdot{display:inline-block;width:9px;height:9px;border-radius:5px;background:#E0A800;margin-left:6px}
+.nav .it,.nav .add{cursor:pointer;background:none;border:0;font-family:inherit}
+.hero{height:220px;background-size:cover;background-position:center}
+.hero .plate{display:block}.hero.nop{background-color:#C3D4BE}.hero.has .plate{display:none}
+.hero .top{position:absolute;left:14px;right:14px;top:16px;display:flex;justify-content:space-between}
+.round{border:0;cursor:pointer}
+.rtitle{padding:12px 20px 0}.rtitle h1{font-family:Fraunces,serif;font-variation-settings:'SOFT' 100;font-weight:800;font-size:28px;line-height:1.08}
+.rtitle p{font-size:16px;color:var(--cocoa);font-weight:600;margin-top:3px}
+.servings{margin:10px 20px 6px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.servings .lbl{margin:0}.servings .reset{font-size:14px;font-weight:800;color:var(--pen);text-decoration:underline;background:none;border:0;font-family:inherit;cursor:pointer}
+.stepper button{cursor:pointer;font-family:inherit;font-size:30px;font-weight:700;line-height:1}
+.ing .nm small{display:block;font-size:13px;color:var(--cocoa);font-weight:600;line-height:1.1}
+.ing{height:auto;min-height:42px;padding:3px 0}.ing .nm{white-space:normal;flex:1;line-height:1.15}
+.ing .am{width:108px;white-space:normal}
+.ing .cb{cursor:pointer}.ing.done .nm{opacity:.45;text-decoration:line-through}
+.ing .fl{color:#8a6a00;font-size:13px;font-weight:900;margin-left:4px}
+.step{padding:5px 20px;font-size:18px;font-weight:600;display:flex;gap:10px}
+.step b{color:var(--paprika);font-family:Fraunces,serif;font-size:22px;min-width:20px}
+.h2{font-family:Fraunces,serif;font-weight:800;font-size:22px;padding:14px 20px 4px;display:flex;align-items:center}
+.h2 .ed{margin-left:auto;font-family:Nunito;font-size:15px;color:var(--paprika-d);font-weight:900;background:none;border:0;cursor:pointer}
+.notice{margin:8px 20px;padding:10px 14px;border-radius:14px;background:var(--ticket);font-size:14px;font-weight:700;line-height:1.3}
+.notice.mock{background:#E8EEF9}
+.empty{padding:30px 20px;text-align:center;color:var(--cocoa);font-weight:700}
+.form{padding:4px 20px 20px}.form .lbl{margin-top:12px}
+.field{width:100%;font-family:inherit;color:var(--ink)}
+textarea.field{min-height:110px;resize:vertical}
+.bar{display:flex;gap:10px}.bar .btn{flex:1}
+.parsed{margin-top:8px;font-size:14px;border:2px solid var(--crust);border-radius:12px;background:var(--paper);overflow:hidden}
+.parsed div{display:flex;gap:8px;padding:6px 10px;border-bottom:1px solid var(--crust)}.parsed div:last-child{border:0}
+.parsed .a{width:70px;font-weight:900;flex:none}.parsed .f{color:var(--ink);font-weight:800}
+.unc{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:15px;font-weight:700}
+.unc input{width:22px;height:22px}
+.btn{border:0;font-family:inherit;cursor:pointer}.btn.sec{border:2.5px solid var(--paprika-d)}
+.aiph{height:138px;border-radius:16px;background:#C3D4BE;position:relative;margin-top:6px}
+.aiph .plate{width:110px;height:110px;margin:-55px 0 0 -55px;box-shadow:inset 0 0 0 10px #D4E0C8}.aiph .plate:after{left:28px;top:28px;width:54px;height:54px}
+.toast{position:absolute;left:20px;right:20px;bottom:110px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;font-size:15px;z-index:9}
+.flag-badge{display:inline-flex;align-items:center;gap:4px;background:#C62828;color:#fff;font-size:11px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:10px;margin-left:6px;vertical-align:middle;line-height:1;white-space:nowrap}
+.flag-badge svg{flex:none}
+.flag-badge.subtle{background:transparent;color:#C62828;padding:0 0 0 4px;font-size:13px;letter-spacing:0;text-transform:none;opacity:.85}
+.flag-badge.subtle svg{stroke:#C62828;fill:#C62828}
+.notice.admin-flag{background:#FDECEA;border:1.5px solid #C62828;color:var(--ink)}
+.notice.viewer-flag{background:#FDECEA;color:var(--cocoa);font-weight:600}
+.photobar{position:static;border:0;padding:6px 0;background:none}
+.photo-btn{font-size:15px}
+.gen-preview{margin-top:8px}
+.gen-preview .aiph{height:138px;border-radius:16px;background:#C3D4BE center/contain no-repeat;position:relative}
+.prev-note{font-size:13px;font-weight:700;color:var(--cocoa);margin:8px 0 4px;line-height:1.3}
+.prev-note.mock{color:var(--pen)}
+.help{font-size:13px;font-weight:600;color:var(--cocoa);margin:4px 0 0}
+.savebar{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-top:2px solid var(--crust);padding:12px 20px 30px;display:flex;gap:10px}
+.row .t b{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+
+/* --- D3 polish + a11y (Dec 5, 2:52 PM pass) --- */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+button:focus:not(:focus-visible),input:focus:not(:focus-visible){outline:none}
+.chip:focus-visible,.btn:focus-visible,.sb:focus-visible,.round:focus-visible,.ibtn:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+
+/* D3 chips are 42px; bump to 44px for the 44px tap-target floor. Selected stays navy. */
+.chip{min-height:44px;height:auto;padding:8px 16px}
+.chip.pastel{border-color:rgba(30,42,68,.12)}
+.search{min-height:54px}
+
+/* List titles wrap; no horizontal overflow */
+.row{align-items:flex-start}
+.row .t b{white-space:normal;overflow-wrap:anywhere;display:flex;align-items:flex-start}
+.row .t small{white-space:normal}
+.ing .nm,.ing .am,.rtitle h1{overflow-wrap:anywhere}
+.screen,.rtitle,body,#app{max-width:390px;overflow-x:hidden}
+
+/* Contrast: ingredient flags use navy (D3), not gold. Subtle Needs-review uses darker red on cream (7.39:1). */
+.ing .fl{color:var(--ink)}
+.flag-badge{background:#B71C1C;color:#fff} /* white on #B71C1C = 6.57:1 */
+.flag-badge.subtle{color:#8A1515;opacity:1} /* #8A1515 on cream = 7.39:1 */
+.flag-badge.subtle svg{stroke:#8A1515;fill:#8A1515}
+.notice.admin-flag,.notice.viewer-flag{background:#FDECEA;color:var(--ink)}
+
+/* D3 dish-photo preview heights: upload 188px, generate 138px */
+.gen-preview.upload .aiph,.aiph.upload{height:188px}
+.gen-preview.generate .aiph,.aiph.generate{height:138px}
+
+/* Loading / empty / error */
+.loading,.empty,.error{padding:36px 24px;text-align:center;color:var(--cocoa);font-weight:700;font-size:17px}
+.loading{font-family:Fraunces,serif;font-weight:800;color:var(--ink)}
+.error{color:var(--ink)}
+.error .btn{margin:14px auto 0}
+
+/* Type chip on the recipe detail (D3) */
+.type-row{display:flex;gap:8px;align-items:center;padding:0 20px;margin:2px 0 4px;flex-wrap:wrap}
+.type-row .chip{height:30px;min-height:30px;font-size:13px;padding:0 12px;cursor:default}
+
+/* Hero "Change photo" (admin, D3) */
+.hero .change{position:absolute;right:14px;bottom:10px}
+
+/* Search-mode chips */
+.scope{padding:8px 20px 0;display:flex;gap:8px}
+
+
+/* --- addition 3 leftover polish --- */
+/* D3 pills are 36px; bump Edit / Change photo to the 44px tap-target floor. */
+.pill, .hero .change{min-height:44px;height:44px;padding:0 14px;border-radius:22px;border:0;cursor:pointer;font-family:inherit}
+.hero .change{position:absolute;right:14px;bottom:10px}
+/* Associate labels already use .lbl; keep them wrapping */
+.form .lbl, label.lbl{display:block}
+/* Admin reload control */
+.reload{min-height:44px;padding:0 2px;font-size:14px;font-weight:800;border:0;background:transparent;color:var(--pen);cursor:pointer;font-family:inherit;text-decoration:underline}

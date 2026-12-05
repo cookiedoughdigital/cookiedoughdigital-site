@@ -1,0 +1,9 @@
+{
+  "name": "Gee's Recipes",
+  "short_name": "Gee's Recipes",
+  "description": "A private recipe library for Gee's family and friends.",
+  "display": "standalone",
+  "start_url": "/",
+  "background_color": "#DCE5D8",
+  "theme_color": "#1E2A44"
+}
