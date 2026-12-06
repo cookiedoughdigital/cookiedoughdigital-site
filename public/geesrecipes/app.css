@@ -1,7 +1,7 @@
 /* App layer on top of Jason's D3 stylesheet (base_d3.css, copied unchanged except removing the unused handwriting font). */
-html,body{margin:0;background:var(--cream);overflow-x:hidden}
-body{width:100%;max-width:430px;min-height:100dvh;height:auto;overflow-x:hidden;overflow-y:hidden;margin:0 auto;position:relative}
-#app{position:absolute;inset:0;width:100%;max-width:430px}
+html,body{margin:0;width:100%;max-width:none;min-width:0;background:var(--cream);overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100dvh;height:auto;overflow-x:hidden;overflow-y:hidden;position:relative;width:100%;max-width:none;margin:0}
+#app{position:absolute;inset:0;width:auto;max-width:none;min-width:0}
 .screen{position:absolute;left:0;right:0;top:0;bottom:88px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .screen.nonav{bottom:0}.screen.withbar{bottom:128px}
 .screen::-webkit-scrollbar{display:none}
@@ -86,7 +86,8 @@ button:focus:not(:focus-visible),input:focus:not(:focus-visible){outline:none}
 .row .t b{white-space:normal;overflow-wrap:anywhere;display:flex;align-items:flex-start}
 .row .t small{white-space:normal}
 .ing .nm,.ing .am,.rtitle h1{overflow-wrap:anywhere}
-.screen,.rtitle,body,#app{max-width:430px;overflow-x:hidden}
+.screen,.rtitle{max-width:none;width:100%;min-width:0;overflow-x:hidden}
+.chips{width:100%;max-width:100%;min-width:0;overscroll-behavior-x:contain}
 a.row:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:12px}
 .sechead h2{min-width:0;overflow-wrap:anywhere;flex:1}
 .sechead small{flex:none}
@@ -141,3 +142,7 @@ a.row:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radiu
 .share-qr{width:min(260px,100%);height:auto;aspect-ratio:496/495;background:#fff;padding:10px;border-radius:12px;image-rendering:pixelated;image-rendering:crisp-edges;display:block;margin:0 auto 16px;box-sizing:border-box}
 .share-panel .btn{width:100%}
 button.share-close:focus,button.share-close:focus-visible,.share-panel button.btn:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+
+.install-hint{margin-top:12px}
+.install-hint .btn{width:100%;height:48px;font-size:16px}
+.install-ios{font-size:14px;font-weight:700;color:var(--cocoa);line-height:1.35;margin:0;padding:0 8px}

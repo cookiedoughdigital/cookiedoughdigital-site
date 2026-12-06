@@ -8,6 +8,42 @@ const isAdmin = () => role === 'admin';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const displayName = s => String(s ?? '').replace(/Cook TImes/g, 'Cook Times');
 const SHARE_URL = 'https://www.cookiedoughdigital.com/geesrecipes/';
+let deferredInstall = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; refreshInstallHint(); });
+window.addEventListener('appinstalled', () => { deferredInstall = null; refreshInstallHint(); });
+function refreshInstallHint() {
+  const el = document.getElementById('install-hint');
+  if (!el) return;
+  if (isStandalone()) { el.hidden = true; el.innerHTML = ''; return; }
+  if (deferredInstall) {
+    el.hidden = false;
+    el.innerHTML = '<button type="button" class="btn sec" id="install-btn">Add to Home Screen</button>';
+    const b = document.getElementById('install-btn');
+    if (b) b.onclick = async () => {
+      try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch (e) {}
+      deferredInstall = null; refreshInstallHint();
+    };
+    return;
+  }
+  if (isIOS()) {
+    el.hidden = false;
+    el.innerHTML = '<p class="install-ios">On iPhone: tap Share, then Add to Home Screen.</p>';
+    return;
+  }
+  el.hidden = true; el.innerHTML = '';
+}
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    const swUrl = new URL('sw.js', document.baseURI).href;
+    const scope = new URL('./', document.baseURI).href;
+    const path = new URL(swUrl).pathname;
+    if (!(path.endsWith('/sw.js') || path === '/sw.js')) return;
+    navigator.serviceWorker.register(swUrl, { scope }).catch(() => {});
+  });
+}
+
 const PASTEL = {All:'#C4E2DA',Appetizers:'#F7CDA6',Breads:'#F5E39B',Bread:'#F5E39B','Breadings & Batters':'#F5E39B',Casseroles:'#C3E0B8',Desserts:'#BBD6EC',Marinades:'#EDC2D8',Proteins:'#D8CAEE',Sauces:'#F4BBB2',Soups:'#C4E2DA',Vegetables:'#C3E0B8',Starches:'#F5E39B',Seasonings:'#EDC2D8',Seasoning:'#EDC2D8',Salad:'#C3E0B8'};
 const TILE = ['#F7CDA6','#C3E0B8','#BBD6EC','#F4BBB2','#D8CAEE','#F5E39B'];
 function pastel(type){ if (PASTEL[type]) return PASTEL[type]; let n=0; for (const c of type||'') n=(n*31+c.charCodeAt(0))>>>0; return TILE[n%TILE.length]; }
@@ -115,11 +151,13 @@ function ensureShareModal() {
       <p id="share-title" class="share-title">Scan to open Gee’s Recipes</p>
       <img class="share-qr" src="Gees_recipes_QR.png" width="260" height="259" alt="QR code that opens Gee’s Recipes at cookiedoughdigital.com/geesrecipes/">
       <button type="button" class="btn sec" id="share-copy">Copy link</button>
+      <div id="install-hint" class="install-hint" hidden></div>
     </div>`;
   document.body.appendChild(modal);
   modal.querySelector('[data-share-close]').addEventListener('click', closeShare);
   document.getElementById('share-close').addEventListener('click', closeShare);
   document.getElementById('share-copy').addEventListener('click', copyShareLink);
+  refreshInstallHint();
   return modal;
 }
 function openShare(btn) {
@@ -129,6 +167,7 @@ function openShare(btn) {
   if (shareLastFocus && shareLastFocus.setAttribute) shareLastFocus.setAttribute('aria-expanded', 'true');
   document.addEventListener('keydown', onShareKey);
   const panel = document.getElementById('share-panel');
+  refreshInstallHint();
   (document.getElementById('share-close') || panel).focus();
 }
 function closeShare() {
