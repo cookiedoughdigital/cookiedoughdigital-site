@@ -1,6 +1,6 @@
 /* Gee's Recipes service worker. Scope: this folder only (e.g. /geesrecipes/).
    Versioned cache so a future deploy replaces it. Never caches the rest of the site. */
-const VERSION = 'cd-261213-1';
+const VERSION = 'cd-261214-1';
 const SHELL = 'geesrecipes-shell-' + VERSION;
 const PHOTOS = 'geesrecipes-photos-' + VERSION;
 const PHOTO_CAP = 80;
