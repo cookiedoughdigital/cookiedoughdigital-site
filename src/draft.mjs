@@ -3,7 +3,7 @@
 // and shows its draft banner (pricing.astro). GO-LIVE: delete the route from this list (or empty it) in one commit.
 // CD-261118-1 go-live: /pricing/ removed from the draft list.
 // CD-261119-1 go-live: /work/ removed from the draft list.
-export const DRAFT_ROUTES = [];
+export const DRAFT_ROUTES = ['/chip-test/']; // Chip v2 pilot: noindex + out of sitemap until go-live
 
 /** pathname may include the site base (e.g. /cookiedoughdigital-site/pricing/); base defaults to '/'. */
 export function isDraftRoute(pathname, base = '/') {

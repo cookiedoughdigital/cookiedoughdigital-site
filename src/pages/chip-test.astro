@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+// Chip v2 pilot (test only). Self-built replacement for the PayMeGPT Chip.
+// This page is always noindex and is not linked from anywhere on the site.
+// The live PayMeGPT Chip is not changed by this page.
+const b = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// CHIP_V2_ENDPOINT: the Apps Script web app URL (ends in /exec). Empty = demo mode (no server calls).
+const CHIP_V2_ENDPOINT = '';
+// CHIP_V2_BOOKING_URL: Gary's Google Calendar booking page. Empty = "Book a call" is shown but inactive.
+const CHIP_V2_BOOKING_URL = '';
+---
+<Layout title="Chip v2 test page · Cookie Dough Digital" description="Test page for the new Chip chatbot." noindex={true}>
+<section class="section"><div class="container prose">
+  <h1>Chip v2 test page</h1>
+  <p>This is a private test page for the new, self-built Chip. Use the "Chat with Chip" button in the bottom-right corner.</p>
+  <p>The current Chip on the rest of the site is unchanged.</p>
+</div></section>
+<link rel="stylesheet" href={`${b}/chip-v2/chip-v2.css`} />
+<script is:inline defer src={`${b}/chip-v2/chip-v2.js`}
+  data-endpoint={CHIP_V2_ENDPOINT}
+  data-booking-url={CHIP_V2_BOOKING_URL}
+  data-avatar={`${b}/media/chip/chip-avatar-120.webp`}
+  data-privacy={`${b}/privacy/`}></script>
+</Layout>
