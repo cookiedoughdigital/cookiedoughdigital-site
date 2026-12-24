@@ -6,9 +6,9 @@ import Layout from '../layouts/Layout.astro';
 const b = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 // CHIP_V2_ENDPOINT: the Apps Script web app URL (ends in /exec). Empty = demo mode (no server calls).
-const CHIP_V2_ENDPOINT = '';
+const CHIP_V2_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzhczp-wAvJT5yhEx4hh0Wg8czQhTPGmOgrjgRjvu6osDI3n27gwCUWHj0tC9i-9Oq8/exec';
 // CHIP_V2_BOOKING_URL: Gary's Google Calendar booking page. Empty = "Book a call" is shown but inactive.
-const CHIP_V2_BOOKING_URL = '';
+const CHIP_V2_BOOKING_URL = 'https://calendar.app.google/Sv2b2Bz3z3jSpQEP7';
 ---
 <Layout title="Chip v2 test page · Cookie Dough Digital" description="Test page for the new Chip chatbot." noindex={true}>
 <section class="section"><div class="container prose">
