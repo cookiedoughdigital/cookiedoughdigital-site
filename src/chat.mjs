@@ -12,3 +12,9 @@ export function showChip(pathname, base = '/') {
   p = '/' + p.replace(/^\/+|\/+$/g, '');
   return !CHIP_EXCLUDE.some((r) => '/' + r.replace(/^\/+|\/+$/g, '') === p);
 }
+
+// CLD-14 Chip v2 (self-built) settings. Both are public URLs, not secrets.
+// CHIP_V2_ENDPOINT: the Apps Script web app that answers chat messages (ends in /exec).
+export const CHIP_V2_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzhczp-wAvJT5yhEx4hh0Wg8czQhTPGmOgrjgRjvu6osDI3n27gwCUWHj0tC9i-9Oq8/exec';
+// CHIP_V2_BOOKING_URL: Gary's Google Calendar booking page for the free 60-minute call.
+export const CHIP_V2_BOOKING_URL = 'https://calendar.app.google/Sv2b2Bz3z3jSpQEP7';

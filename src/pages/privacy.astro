@@ -2,78 +2,86 @@
 import Layout from '../layouts/Layout.astro';
 // CD-261124-1 (Chip go-live): text is Hemingway's CD-261119-3 FINAL, approved by Gary 2026-11-19 6:51 AM ET
 // (/workspace/hemingway/cookie-dough-digital/CD-261119-3_privacy_page_FINAL_APPROVED.md), word for word.
+// CLD-14 Chip v2 (Dec 23, 2026): chatbot sections replaced with Hemingway's final draft, approved by Gary Dec 23, 2026
+// (Google Doc 1P1t1IBI6TN7W5BdddFaMBDyzTjlBiVAkOiDkImw5iMw), word for word. Contact form, Health Check and Your choices unchanged.
+// PRIVACY_EFFECTIVE_DATE must match the real production deploy date; change it here (one spot) if the deploy is on another day.
+const PRIVACY_EFFECTIVE_DATE = 'December 24, 2026';
 ---
 <Layout title="Privacy Policy · Cookie Dough Digital" description="How Cookie Dough Digital handles the details you share through our website, our chatbot Chip, and our lead forms.">
-<section class="head on-marsh"><div class="container"><p class="eyebrow">Privacy</p><h1>Privacy Policy</h1><p class="lede">Effective date: November 19, 2026</p></div></section>
+<section class="head on-marsh"><div class="container"><p class="eyebrow">Privacy</p><h1>Privacy Policy</h1><p class="lede">Effective date: {PRIVACY_EFFECTIVE_DATE}</p></div></section>
 <section class="section"><div class="container prose">
 <h2>Who we are</h2>
 <p>Cookie Dough Digital is a digital agency based in Bluffton, South Carolina. This page explains what personal information we collect through our website, our chatbot Chip, and our lead forms, why we collect it, and how you can reach us about it.</p>
 <h2>What we collect</h2>
 <h3>Our chatbot, Chip</h3>
-<p>We load the chat tool only after you click the chat button. If you never open the chat, the chat tool does not create a contact.</p>
-<p>When you click the chat button, the chat tool loads and may create a contact record before you type a message or agree to share your details. That record can include an anonymous visitor ID, your timezone, an approximate location (city, region, and country) based on your IP address, your browser type, and the welcome message.</p>
-<p>If you ask us to set up a free call, request a Site Health Check through the chat, or otherwise leave your details, we collect:</p>
+<p>Our chatbot, Chip, runs on a Google Apps Script program in Cookie Dough Digital's own Google account.</p>
+<p>Nothing is sent until you type a message. Opening the chat does not create a contact record.</p>
+<p>When you type a message, your conversation lives only in your open browser tab and is sent with each message to OpenAI only to generate Chip's reply. Cookie Dough Digital does not store chat transcripts. Our Google Apps Script logs record technical errors only (for example, when an OpenAI call fails) and never message text. You can read <a href="https://openai.com/policies/privacy-policy/">OpenAI's Privacy Policy</a> for more information about how OpenAI handles data.</p>
+<p>If you ask us to follow up, request a Free Site Health Check through the chat, or otherwise share your details, we save the following information only after you say yes to our consent line:</p>
 <ul>
 <li>Your name (required)</li>
 <li>Your email address (required)</li>
 <li>Your phone number (optional)</li>
-<li>Your business name and website address (optional; "no site yet" is fine)</li>
-<li>Your business type or industry</li>
-<li>What you need help with</li>
-<li>Your town (Lowcountry or remote)</li>
-<li>A preferred day and time window for a call. This is only a preference. It is not a booked appointment.</li>
-<li>Where you found us</li>
-<li>Your consent, and the time you gave it</li>
+<li>Your business name (optional)</li>
+<li>Your website address (optional)</li>
+<li>Your business type or industry (optional)</li>
+<li>A short summary of your request or what you need help with (optional; this is a brief summary, not the full chat transcript)</li>
+<li>Your town (optional)</li>
+<li>A preferred time for a call (optional)</li>
+<li>Where you found us (optional)</li>
+<li>Your consent and the time you gave it, the page on our site you chatted from, and your random chat session ID</li>
 </ul>
-<p>We will not save those lead details without your yes on a consent line, which also links to this page.</p>
-<p>We do not ask for passwords, logins, payment details, or other sensitive information through the chatbot.</p>
-<p>The chat conversation is stored by PayMeGPT, the company that runs the chat tool.</p>
+<p>Those agreed details are saved to a Google Sheet in Cookie Dough Digital's Google Drive.</p>
+<p>If you want to schedule a call, booking happens through our Google Calendar booking page.</p>
+<p>Limits are in place to prevent abuse of the chat, using temporary usage counters keyed to your random chat session ID and site-wide daily totals, a maximum message length, and a hidden spam-trap field. We do not collect or log your IP address.</p>
+<p>We do not ask for passwords or payment information through the chatbot.</p>
 <h3>Our contact form</h3>
 <p>If you use the contact form on our website, we collect the information you enter and send it to PayMeGPT and a Google Sheet so we can follow up.</p>
 <h3>Free Site Health Check</h3>
 <p>A dedicated Health Check form is not live yet. Until it is, a Health Check request through the chatbot uses the same questions listed above, and a website address is required.</p>
 <p>When a Health Check form launches, we expect it to ask for your name, work email, website address, business name, business type, city and ZIP, your role, whether you own the business, an authorization, and optionally a phone number and a note. We will update this page if those fields change. We also plan to keep a shared log of every Health Check request, including requests we decline.</p>
 <p>If you use a personal webmail address, such as Gmail, Yahoo, Outlook, Hotmail, AOL, or iCloud, the request is reviewed with you before any free scan runs.</p>
+<h3>Call booking</h3>
+<p>If you choose to schedule a call, booking happens through our Google Calendar booking page. That booking page is on Google's own site and uses Google's own cookies under Google's privacy policy.</p>
+<h3>Abuse prevention and chat limits</h3>
+<p>Limits are in place on the chatbot to prevent abuse. We do not collect or log your IP address. Instead, the chat uses temporary usage counters keyed to your random chat session ID and site-wide daily totals, held in Google's temporary cache for up to 6 hours or a day and then dropped. Messages over the character limit are refused, and a hidden spam-trap field is used to block automated spam. We do not ask for passwords or payment information through the chat.</p>
 <h2>Why we collect it</h2>
 <p>We collect this information to:</p>
 <ul>
 <li>Respond to your request</li>
-<li>Request a free call and agree on a time. This is not a booked appointment, and we do not use a public calendar to set the time</li>
+<li>Help you schedule a free call through our Google Calendar booking page</li>
 <li>See whether we are a good fit, including a check against work we do not take on (commercial construction and home builders)</li>
 <li>Run the free Site Health Check on the website you submit, once that process launches, including email verification when needed</li>
 <li>Keep a record of requests so we can follow up</li>
-<li>Understand where you found us, and which of our chat entry points you used, when we can tell</li>
+<li>Understand where you found us (when you share that) and which page on our site you chatted from</li>
 </ul>
 <p>We do not use your information to send marketing emails or to show you ads.</p>
-<p>Until an automated email sender is set up, the chatbot's only acknowledgement is the message you see in the chat. A person at Cookie Dough Digital then follows up by hand.</p>
+<p>Booking confirmations are sent automatically by Google Calendar. For other requests submitted through the chatbot, the only immediate acknowledgement is the message you see in the chat, and a person at Cookie Dough Digital follows up by hand.</p>
 <h2>Who processes it</h2>
 <p>These companies process information so we can handle your request:</p>
 <ul>
-<li><strong>PayMeGPT</strong>, which runs the chatbot, contact records, the lead pipeline, and forms. PayMeGPT stores conversation data in the United States.</li>
-<li><strong>Google</strong>, through a Google Sheet in our Google account that logs leads from the chatbot, the contact form, and, when it launches, the Health Check form</li>
-<li><strong>The AI model provider</strong> configured for Chip. Your chat messages are sent to that provider so Chip can reply. The provider depends on the model we choose, and it can change if we change the model.</li>
-<li><strong>Stripe</strong>, which the chat tool loads. Stripe may collect device signals and set a cookie used for fraud prevention.</li>
-<li><strong>IP geolocation services</strong> used by PayMeGPT (ipapi.co and ip-api.com), which turn your IP address into an approximate city, region, and country</li>
+<li><strong>Google</strong>, through Cookie Dough Digital's own Google account: a Google Apps Script program (with temporary Google cache for abuse-prevention counters) that runs our chatbot Chip, a Google Sheet in our Google Drive that saves agreed lead details from the chatbot (as well as leads from the contact form and, when it launches, the Health Check form), and our Google Calendar booking page for scheduling calls</li>
+<li><strong>OpenAI</strong>, which receives the messages you type in the chat only to generate Chip's reply (see <a href="https://openai.com/policies/privacy-policy/">OpenAI's Privacy Policy</a>)</li>
+<li><strong>PayMeGPT</strong>, which runs our website contact form, contact records, and lead pipeline. PayMeGPT stores form data in the United States.</li>
 </ul>
 <p>We do not sell your personal information. We do not share it except with the processors above who help us handle your request.</p>
-<p>We do not use Google Calendar to book calls. If we later send mail through a business email service, we will update this page before that starts.</p>
+<p>If we later send mail through a business email service, we will update this page before that starts.</p>
 <h2>How long we keep it</h2>
-<p>PayMeGPT keeps chat conversations for about two years, or until a deletion request, under PayMeGPT's policy.</p>
-<p>We keep information in our Google Sheet and our own records only as long as we need it to respond to you and run our business, then we delete it. We may keep information longer if the law requires it.</p>
+<p>Cookie Dough Digital does not store chat transcripts. Your conversation lives only in your open browser tab and is cleared when you close the tab. Our Google Apps Script logs record technical errors only (never message text), and temporary abuse-prevention counters are held in Google's temporary cache for up to 6 hours (for per-session limits) or up to a day (for site-wide daily totals) before being dropped.</p>
+<p>We keep lead information saved in our Google Sheet and our own records for 2 years after our last contact with you, then we delete it. We may keep information longer if the law requires it.</p>
 <h2>Your choices</h2>
 <p>You can ask to see, correct, or delete your information by emailing or calling us at the contact details below. We'll respond within 30 days.</p>
 <h2>Cookies and analytics</h2>
 <p>Our website itself does not set cookies and does not use analytics. It does load Google Fonts, which means Google may receive your IP address.</p>
-<p>When you open the chatbot, additional tools run:</p>
+<p>For our chatbot, Chip:</p>
 <ul>
-<li>PayMeGPT uses local storage, session storage, and a service worker to run the chat and recognize a returning visitor</li>
-<li>Stripe may set a third-party cookie (cookie name "m") that lasts about 13 months, and may collect device signals</li>
-<li>The chat tool may also load fonts and icons from Google and from Cloudflare</li>
-<li>In some browsers, the chat tool may use cookies if other storage is blocked</li>
+<li>Nothing is sent until you type a message, and opening the chat does not create a contact record.</li>
+<li>The chat widget sets no cookies and uses no localStorage. It uses browser sessionStorage only to hold one random chat session ID, which is cleared when you close the tab.</li>
+<li>If you open our Google Calendar booking page to schedule a call, you are visiting Google's own site, which uses Google's own cookies under Google's privacy policy.</li>
 </ul>
-<p>We do not install a separate analytics service on our site. PayMeGPT records a view event when the chat tool loads. We do not claim this site is cookie-free once the chatbot is in use.</p>
+<p>We do not install a separate analytics service on our site.</p>
 <h2>Children</h2>
-<p>This site is not directed to children under 15, and we do not knowingly collect personal information from children. PayMeGPT, the tool that runs the chat, is not intended for children under 16.</p>
+<p>This site is not directed to children under 15, and we do not knowingly collect personal information from children. PayMeGPT is not intended for children under 16.</p>
 <h2>Changes to this policy</h2>
 <p>If we change this policy, we will update this page and the date at the top.</p>
 <h2>Contact</h2>
