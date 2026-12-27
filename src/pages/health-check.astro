@@ -162,15 +162,17 @@ const verifyBtn = document.getElementById('hc-verify-btn') as HTMLButtonElement 
 let activeRequestId = '';
 
 function resolveEndpoint(): string {
+  // ?endpoint= is a local-testing convenience only. Honor it only when this page itself
+  // is served from 127.0.0.1 or localhost, and only when it points at a local http mock.
+  // Never allow a third-party host to receive form data.
+  const pageHost = window.location.hostname;
+  const pageIsLocal = pageHost === '127.0.0.1' || pageHost === 'localhost';
   const params = new URLSearchParams(window.location.search);
   const override = params.get('endpoint') || '';
-  if (override) {
+  if (pageIsLocal && override) {
     try {
       const u = new URL(override);
-      if (
-        (u.protocol === 'http:' && (u.hostname === '127.0.0.1' || u.hostname === 'localhost')) ||
-        (u.protocol === 'https:' && u.hostname === 'script.google.com')
-      ) {
+      if (u.protocol === 'http:' && (u.hostname === '127.0.0.1' || u.hostname === 'localhost')) {
         return u.toString();
       }
     } catch { /* ignore invalid override */ }
@@ -193,10 +195,13 @@ async function postJson(payload: Record<string, unknown>) {
       message: '[TEST MODE] No backend endpoint is configured on this static preview yet. Pass ?endpoint=http://127.0.0.1:4491 to test against the local mock server.'
     };
   }
+  // text/plain keeps this a "simple" request, so the browser does not send a CORS preflight,
+  // which Apps Script web apps cannot answer. redirect follow matches the Chip v2 widget.
   const resp = await fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+    redirect: 'follow'
   });
   return resp.json();
 }
