@@ -332,4 +332,16 @@ input[type="text"],input[type="email"],input[type="url"],input[type="tel"],selec
   .hc-grid,.hc-row,.hc-city-zip{grid-template-columns:1fr}
   .hc-card,.hc-info-card{padding:20px}
 }
+/* CD-261227-1 rework: on phones the fixed "Chat with Chip" launcher (60px wide, 20px from the
+   right edge) sits over the right side of the form. Keep every form control on this page ending
+   before the launcher, and leave room at the bottom so the last controls can scroll clear of it.
+   Page-scoped only: the shared layout and the Chip widget are not changed. */
+@media(max-width:820px){
+  .hc-card input[type="text"],.hc-card input[type="email"],.hc-card input[type="url"],.hc-card input[type="tel"],.hc-card select{
+    max-width:calc(100% - 64px)
+  }
+  .hc-card .btn{max-width:calc(100% - 64px)}
+  .hc-card{padding-bottom:96px}
+  .hc-verify-row{padding-right:64px}
+}
 </style>
