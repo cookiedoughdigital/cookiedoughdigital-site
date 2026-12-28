@@ -5,4 +5,4 @@
 //   node scripts/check-health-check-endpoint.mjs   (exits 1 while it is empty or not an Apps Script /exec URL)
 // While it is empty, the form tells visitors the check is not available and sends nothing.
 // Local staging: serve the page from 127.0.0.1 or localhost and add ?endpoint=http://127.0.0.1:<port> to use the mock.
-export const HEALTH_CHECK_ENDPOINT = '';
+export const HEALTH_CHECK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxSQEkSiYr7JD5pDPP2fkCKEi_XKxMHFlNej6s6V5y27JUO5W0sr3ryCwhPo-HmNjt_HQ/exec';
