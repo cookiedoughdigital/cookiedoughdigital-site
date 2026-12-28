@@ -1,43 +1,23 @@
 ---
 // CD-261119-4: lightweight placeholder launcher. PayMeGPT's widget.js (~200 KB, plus an iframe that
 // creates an anonymous contact on load) is fetched ONLY after the visitor clicks/taps this button.
-import { CHIP_WIDGET_ID } from '../chat.mjs';
+// CLD-14: the button now opens the self-built Chip v2 (public/chip-v2/chip-v2.js). PayMeGPT is no longer loaded here.
+import { CHIP_V2_ENDPOINT, CHIP_V2_BOOKING_URL } from '../chat.mjs';
 const b = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<button type="button" class="chip-launch" id="chip-launch" data-widget={CHIP_WIDGET_ID} aria-label="Chat with Chip, Cookie Dough Digital's AI assistant">
+<button type="button" class="chip-launch" id="chip-launch" aria-label="Chat with Chip, Cookie Dough Digital's AI assistant">
   <img src={`${b}/media/chip/chip-avatar-120.webp`} width="60" height="60" alt="" />
   <span class="chip-label">Chat with Chip</span>
 </button>
 <p class="chip-status" id="chip-status" role="status" aria-live="polite"></p>
-<script>
-const btn = document.getElementById('chip-launch') as HTMLButtonElement | null;
-const status = document.getElementById('chip-status');
-btn?.addEventListener('click', () => {
-  const id = btn.dataset.widget!;
-  btn.disabled = true; btn.setAttribute('aria-busy', 'true');
-  if (status) status.textContent = 'Opening chat…';
-  const s = document.createElement('script');
-  s.src = 'https://paymegpt.com/widget.js'; s.async = true; s.dataset.widget = id;
-  const fail = () => {
-    btn.disabled = false; btn.removeAttribute('aria-busy');
-    if (status) status.textContent = 'Chat could not load. Call or text 843-603-3134, or email cookiedoughdigital@gmail.com.';
-    status?.classList.add('show');
-  };
-  s.onerror = fail;
-  document.body.appendChild(s);
-  const t0 = Date.now();
-  const poll = setInterval(() => {
-    const bubble = document.getElementById(`ultra-fast-widget-bubble-${id}`);
-    if (bubble) {
-      clearInterval(poll);
-      bubble.click();
-      btn.hidden = true;
-      if (status) status.textContent = 'Chat with Chip is open.';
-      setTimeout(() => (document.querySelector(`#ultra-fast-widget-container-${id} iframe`) as HTMLIFrameElement | null)?.focus(), 400);
-    } else if (Date.now() - t0 > 12000) { clearInterval(poll); fail(); }
-  }, 150);
-});
-</script>
+<!-- CLD-14 Chip v2 (self-built) replaces the PayMeGPT bubble. The launcher button above is unchanged and is in the HTML,
+     so it paints with the page (no layout shift). chip-v2.js loads with defer and only wires the button; the chat panel is
+     built when the browser is idle or on the first click. No request to any chat server happens until a message is sent. -->
+<script is:inline defer src={`${b}/chip-v2/chip-v2.js`}
+  data-endpoint={CHIP_V2_ENDPOINT}
+  data-booking-url={CHIP_V2_BOOKING_URL}
+  data-avatar={`${b}/media/chip/chip-avatar-120.webp`}
+  data-privacy={`${b}/privacy/`}></script>
 <style>
 .chip-launch{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;align-items:center;gap:10px;padding:0 16px 0 0;height:60px;border:0;border-radius:30px;background:var(--marsh);color:var(--oyster);font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 4px 14px rgba(31,61,47,.35)}
 .chip-launch img{width:60px;height:60px;border-radius:50%;border:2px solid var(--copper);object-fit:cover;display:block}
