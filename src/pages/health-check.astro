@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 // CD-261227-1: Internal test staging page for the free Site Health Check.
 // Draft route: noindex, not linked from nav, excluded from sitemap (src/draft.mjs).
-// Copy is clearly marked PLACEHOLDER — Hemingway writes final copy before launch.
+// Draft copy from Hemingway (December 27, 2026) is in place; Gary approves final copy before launch.
 // Endpoint is configurable via data-endpoint or ?endpoint= for local mock testing.
 const DEFAULT_ENDPOINT = import.meta.env.PUBLIC_HEALTH_CHECK_ENDPOINT || '';
 ---
@@ -13,7 +13,7 @@ const DEFAULT_ENDPOINT = import.meta.env.PUBLIC_HEALTH_CHECK_ENDPOINT || '';
 >
 <section class="hc-banner" role="note">
   <div class="container">
-    <p><strong>INTERNAL TEST BUILD · PLACEHOLDER COPY · NOT LIVE.</strong> Email sending is disabled. Final page copy (Hemingway) and live scorecard (Webster) are pending.</p>
+    <p><strong>INTERNAL TEST BUILD · DRAFT COPY · NOT LIVE.</strong> Email sending is disabled. Draft page copy (Hemingway) is ready for review. The live scorecard (Webster) is pending.</p>
   </div>
 </section>
 
@@ -21,7 +21,7 @@ const DEFAULT_ENDPOINT = import.meta.env.PUBLIC_HEALTH_CHECK_ENDPOINT || '';
   <div class="container head-inner">
     <p class="eyebrow">Free Site Health Check (Test)</p>
     <h1>Check your website fundamentals</h1>
-    <p class="lead">[PLACEHOLDER COPY] Request a plain-English check of your website's security, speed, mobile layout, links, forms, and email basics. Built for business owners and their teams.</p>
+    <p class="lead">Not much is free 2026 except this website review. Request a plain-English check of your website's security, speed, mobile layout, links, forms, and email basics. Built for business owners and their teams.</p>
   </div>
 </section>
 
@@ -30,7 +30,7 @@ const DEFAULT_ENDPOINT = import.meta.env.PUBLIC_HEALTH_CHECK_ENDPOINT || '';
     <div class="card hc-card">
       <form id="hc-form" data-endpoint={DEFAULT_ENDPOINT} novalidate>
         <h2>Request a Health Check</h2>
-        <p class="hc-sub">[PLACEHOLDER] All fields marked * are required. We do not sell or share your information.</p>
+        <p class="hc-sub">Tell us a little about your business and the website you'd like us to check. Fields marked * are required.</p>
 
         <div class="hc-hp" aria-hidden="true">
           <label>Leave this field blank
@@ -88,7 +88,7 @@ const DEFAULT_ENDPOINT = import.meta.env.PUBLIC_HEALTH_CHECK_ENDPOINT || '';
 
         <label class="hc-check">
           <input type="checkbox" name="authorized_attestation" value="yes" required />
-          <span>I confirm that I am authorized to request a review of this website, and that this check is for my own business — not for a client. *</span>
+          <span>I confirm that I am authorized to request a review of this website, and that this check is for the business I own or work for, not for a client. *</span>
         </label>
 
         <div class="hc-row">
@@ -108,7 +108,7 @@ const DEFAULT_ENDPOINT = import.meta.env.PUBLIC_HEALTH_CHECK_ENDPOINT || '';
 
       <div id="hc-verify-panel" class="hc-verify" hidden>
         <h3>Step 2: Enter your 6-digit verification code</h3>
-        <p class="hc-sub">[PLACEHOLDER] Check your inbox for the 6-digit code we prepared for <strong id="hc-verify-email"></strong>. Codes expire in 15 minutes and work once.</p>
+        <p class="hc-sub">We sent a 6-digit code to <strong id="hc-verify-email"></strong>. It expires in 15 minutes and works only once. If you don't see it, check your spam folder or select Resend code.</p>
         <form id="hc-verify-form" novalidate>
           <div class="hc-verify-row">
             <label>6-digit code
@@ -124,7 +124,7 @@ const DEFAULT_ENDPOINT = import.meta.env.PUBLIC_HEALTH_CHECK_ENDPOINT || '';
     <aside class="hc-aside">
       <div class="card hc-info-card">
         <h3>What gets checked</h3>
-        <p class="hc-sub">[PLACEHOLDER LIST]</p>
+        <p class="hc-sub">Our free Site Health Check looks at the basics that help customers find you, reach you, and use your site:</p>
         <ul>
           <li>SSL certificate validity &amp; HTTPS</li>
           <li>Uptime spot check</li>
@@ -190,9 +190,14 @@ function showStatus(kind: 'info' | 'ok' | 'warn' | 'err', text: string) {
 async function postJson(payload: Record<string, unknown>) {
   const endpoint = resolveEndpoint();
   if (!endpoint) {
+    const host = window.location.hostname;
+    const isLocal = host === '127.0.0.1' || host === 'localhost';
     return {
       ok: false,
-      message: '[TEST MODE] No backend endpoint is configured on this static preview yet. Pass ?endpoint=http://127.0.0.1:4491 to test against the local mock server.'
+      // Developer hint only on a local preview; visitors see Hemingway's final text.
+      message: isLocal
+        ? '[TEST MODE] No backend endpoint is configured on this static preview yet. Pass ?endpoint=http://127.0.0.1:4491 to test against the local mock server.'
+        : 'The free Site Health Check is not available right now. Please use our contact page, or call or text 843-603-3134.'
     };
   }
   // text/plain keeps this a "simple" request, so the browser does not send a CORS preflight,
@@ -233,16 +238,16 @@ form?.addEventListener('submit', async (e) => {
     const out = await postJson(payload);
     if (out.ok && out.request_id) {
       activeRequestId = out.request_id;
-      showStatus(out.is_webmail ? 'warn' : 'ok', out.message || 'Verification code prepared.');
+      showStatus(out.is_webmail ? 'warn' : 'ok', out.message || 'Request received. Enter the 6-digit code we emailed you to continue.');
       if (verifyEmailEl) verifyEmailEl.textContent = payload.email;
       if (verifyPanel) verifyPanel.hidden = false;
       codeInput?.focus();
     } else {
       if (verifyPanel) verifyPanel.hidden = true;
-      showStatus('err', out.message || 'We could not accept this request.');
+      showStatus('err', out.message || 'We could not accept this request. Please check your details and try again.');
     }
   } catch {
-    showStatus('err', 'Could not reach the test backend endpoint.');
+    showStatus('err', 'We could not reach the Site Health Check right now. Please try again in a few minutes, or call or text 843-603-3134.');
   } finally {
     if (submitBtn) submitBtn.disabled = false;
   }
@@ -260,13 +265,13 @@ verifyForm?.addEventListener('submit', async (e) => {
       code: codeInput.value.trim()
     });
     if (out.ok) {
-      showStatus(out.status === 'webmail_hold' ? 'warn' : 'ok', out.message || 'Email verified.');
+      showStatus(out.status === 'webmail_hold' ? 'warn' : 'ok', out.message || 'Email verified. Thank you.');
       if (verifyPanel) verifyPanel.hidden = true;
     } else {
-      showStatus('err', out.message || 'Verification failed.');
+      showStatus('err', out.message || 'We could not verify that code. Please check it and try again.');
     }
   } catch {
-    showStatus('err', 'Could not reach the test backend endpoint.');
+    showStatus('err', 'We could not reach the Site Health Check right now. Please try again in a few minutes, or call or text 843-603-3134.');
   } finally {
     if (verifyBtn) verifyBtn.disabled = false;
   }
@@ -278,9 +283,9 @@ resendBtn?.addEventListener('click', async () => {
   showStatus('info', 'Preparing a fresh verification code…');
   try {
     const out = await postJson({ action: 'resend', request_id: activeRequestId });
-    showStatus(out.ok ? 'ok' : 'err', out.message || 'Could not resend code.');
+    showStatus(out.ok ? 'ok' : 'err', out.message || (out.ok ? 'We emailed you a new 6-digit code. Please use the newest one.' : 'We couldn\'t send a new code. Please try again.'));
   } catch {
-    showStatus('err', 'Could not reach the test backend endpoint.');
+    showStatus('err', 'We could not reach the Site Health Check right now. Please try again in a few minutes, or call or text 843-603-3134.');
   } finally {
     resendBtn.disabled = false;
   }
