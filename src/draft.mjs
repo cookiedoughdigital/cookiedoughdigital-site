@@ -3,6 +3,8 @@
 // and shows its draft banner (pricing.astro). GO-LIVE: delete the route from this list (or empty it) in one commit.
 // CD-261118-1 go-live: /pricing/ removed from the draft list.
 // CD-261119-1 go-live: /work/ removed from the draft list.
+// CD-261227-1 test build: /health-check/ added as draft (noindex, excluded from sitemap, not linked in nav).
+// CD-261227-1 launch candidate: /health-check/ removed so the launch page is indexable and listed in the sitemap.
 export const DRAFT_ROUTES = [];
 
 /** pathname may include the site base (e.g. /cookiedoughdigital-site/pricing/); base defaults to '/'. */

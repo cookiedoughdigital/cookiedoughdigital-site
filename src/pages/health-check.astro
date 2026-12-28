@@ -1,0 +1,340 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { HEALTH_CHECK_ENDPOINT } from '../health-check.mjs';
+// CD-261227-1: Launch candidate for the free Site Health Check (draft PR #27, do not merge before Gary's approval).
+// Launch wording (title, eyebrow, description) is Hemingway's, health_check_launch_copy.md section 3, word for word.
+// The hero line is unchanged. Indexable at launch: /health-check/ removed from DRAFT_ROUTES (src/draft.mjs).
+// Backend URL: src/health-check.mjs (empty until the live Apps Script deployment exists).
+// ?endpoint= stays a localhost-only override for the local mock backend.
+const DEFAULT_ENDPOINT = HEALTH_CHECK_ENDPOINT;
+---
+<Layout
+  title="Free Site Health Check · Cookie Dough Digital"
+  description="Get a free, plain-English check of your website's security, speed, mobile layout, links, forms, and email basics from Cookie Dough Digital."
+>
+<section class="head on-marsh">
+  <div class="container head-inner">
+    <p class="eyebrow">Free Site Health Check</p>
+    <h1>Check your website fundamentals</h1>
+    <p class="lead">Not much is free in 2026 except this website review. Request a plain-English check of your website's security, speed, mobile layout, links, forms, and email basics. Built for business owners and their teams.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container hc-grid">
+    <div class="card hc-card">
+      <form id="hc-form" data-endpoint={DEFAULT_ENDPOINT} novalidate>
+        <h2>Request a Health Check</h2>
+        <p class="hc-sub">Tell us a little about your business and the website you'd like us to check. Fields marked * are required.</p>
+
+        <div class="hc-hp" aria-hidden="true">
+          <label>Leave this field blank
+            <input name="website_confirm" type="text" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="hc-row">
+          <label>Full name *
+            <input name="full_name" type="text" autocomplete="name" required />
+          </label>
+          <label>Work email *
+            <input name="email" type="email" autocomplete="email" placeholder="you@yourbusiness.com" required />
+          </label>
+        </div>
+
+        <div class="hc-row">
+          <label>Website URL *
+            <input name="website_url" type="url" placeholder="https://yourbusiness.com" required />
+          </label>
+          <label>Business name *
+            <input name="business_name" type="text" autocomplete="organization" required />
+          </label>
+        </div>
+
+        <div class="hc-row">
+          <label>Business type / industry *
+            <input name="business_type" type="text" placeholder="e.g. Plumber, Bakery, Dentist" required />
+          </label>
+          <div class="hc-row hc-city-zip">
+            <label>City *
+              <input name="city" type="text" autocomplete="address-level2" required />
+            </label>
+            <label>ZIP *
+              <input name="zip" type="text" inputmode="numeric" autocomplete="postal-code" required />
+            </label>
+          </div>
+        </div>
+
+        <label>What is your role at this business? *
+          <select name="role" required>
+            <option value="">Select your role…</option>
+            <option value="Business owner">Business owner</option>
+            <option value="Employee or partner at this business">Employee or partner at this business</option>
+            <option value="I work at a marketing or web agency">I work at a marketing or web agency</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+
+        <fieldset class="hc-fieldset">
+          <legend>Are you the business owner or an employee of the business that owns this website? *</legend>
+          <label class="hc-inline"><input type="radio" name="is_owner_or_employee" value="yes" required /> Yes</label>
+          <label class="hc-inline"><input type="radio" name="is_owner_or_employee" value="no" /> No</label>
+        </fieldset>
+
+        <label class="hc-check">
+          <input type="checkbox" name="authorized_attestation" value="yes" required />
+          <span>I confirm that I am authorized to request a review of this website, and that this check is for the business I own or work for, not for a client. *</span>
+        </label>
+
+        <div class="hc-row">
+          <label>Phone <span class="opt">(optional)</span>
+            <input name="phone" type="tel" autocomplete="tel" />
+          </label>
+          <label>Short note on what you want checked <span class="opt">(optional)</span>
+            <input name="note" type="text" placeholder="e.g. Mobile layout or contact form" />
+          </label>
+        </div>
+
+        <button class="btn btn-primary" type="submit" id="hc-submit-btn">Request verification code</button>
+        <p class="hc-privacy">We do not sell or share your information. Your check starts only after email verification.</p>
+      </form>
+
+      <div id="hc-status" class="hc-status" role="status" aria-live="polite" hidden></div>
+
+      <div id="hc-verify-panel" class="hc-verify" hidden>
+        <h3>Step 2: Enter your 6-digit verification code</h3>
+        <p class="hc-sub">We sent a 6-digit code to <strong id="hc-verify-email"></strong>. It expires in 15 minutes and works only once. If you don't see it, check your spam folder or select Resend code.</p>
+        <form id="hc-verify-form" novalidate>
+          <div class="hc-verify-row">
+            <label>6-digit code
+              <input id="hc-code-input" name="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" required />
+            </label>
+            <button class="btn btn-primary" type="submit" id="hc-verify-btn">Verify code</button>
+            <button class="btn btn-ghost" type="button" id="hc-resend-btn">Resend code</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <aside class="hc-aside">
+      <div class="card hc-info-card">
+        <h3>What gets checked</h3>
+        <p class="hc-sub">Our free Site Health Check looks at the basics that help customers find you, reach you, and use your site:</p>
+        <ul>
+          <li>SSL certificate validity &amp; HTTPS</li>
+          <li>Uptime spot check</li>
+          <li>Mobile layout &amp; page speed</li>
+          <li>Contact form setup</li>
+          <li>Click-to-call &amp; map links</li>
+          <li>Broken links</li>
+          <li>Page titles &amp; meta descriptions</li>
+          <li>Basic email DNS records (SPF / DKIM / DMARC)</li>
+        </ul>
+        <p class="hc-note">You receive a short red / yellow / green scorecard and the top 3 fixes in plain English.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<Fragment slot="footer">
+  <p><a href="tel:+18436033134">843-603-3134</a></p>
+  <p><a href="mailto:cookiedoughdigital@gmail.com">cookiedoughdigital@gmail.com</a></p>
+  <p>Bluffton · Hilton Head · Beaufort, SC</p>
+</Fragment>
+</Layout>
+
+<script>
+const form = document.getElementById('hc-form') as HTMLFormElement | null;
+const statusBox = document.getElementById('hc-status') as HTMLDivElement | null;
+const verifyPanel = document.getElementById('hc-verify-panel') as HTMLDivElement | null;
+const verifyEmailEl = document.getElementById('hc-verify-email') as HTMLElement | null;
+const verifyForm = document.getElementById('hc-verify-form') as HTMLFormElement | null;
+const codeInput = document.getElementById('hc-code-input') as HTMLInputElement | null;
+const resendBtn = document.getElementById('hc-resend-btn') as HTMLButtonElement | null;
+const submitBtn = document.getElementById('hc-submit-btn') as HTMLButtonElement | null;
+const verifyBtn = document.getElementById('hc-verify-btn') as HTMLButtonElement | null;
+
+let activeRequestId = '';
+
+function resolveEndpoint(): string {
+  // ?endpoint= is a local-testing convenience only. Honor it only when this page itself
+  // is served from 127.0.0.1 or localhost, and only when it points at a local http mock.
+  // Never allow a third-party host to receive form data.
+  const pageHost = window.location.hostname;
+  const pageIsLocal = pageHost === '127.0.0.1' || pageHost === 'localhost';
+  const params = new URLSearchParams(window.location.search);
+  const override = params.get('endpoint') || '';
+  if (pageIsLocal && override) {
+    try {
+      const u = new URL(override);
+      if (u.protocol === 'http:' && (u.hostname === '127.0.0.1' || u.hostname === 'localhost')) {
+        return u.toString();
+      }
+    } catch { /* ignore invalid override */ }
+  }
+  return form?.dataset.endpoint || '';
+}
+
+function showStatus(kind: 'info' | 'ok' | 'warn' | 'err', text: string) {
+  if (!statusBox) return;
+  statusBox.hidden = false;
+  statusBox.className = 'hc-status hc-status-' + kind;
+  statusBox.textContent = text;
+}
+
+async function postJson(payload: Record<string, unknown>) {
+  const endpoint = resolveEndpoint();
+  if (!endpoint) {
+    const host = window.location.hostname;
+    const isLocal = host === '127.0.0.1' || host === 'localhost';
+    return {
+      ok: false,
+      // Developer hint only on a local preview; visitors see Hemingway's final text.
+      message: isLocal
+        ? '[TEST MODE] No backend endpoint is configured on this static preview yet. Pass ?endpoint=http://127.0.0.1:4591 to test against the local mock server.'
+        : 'The free Site Health Check is not available right now. Please use our contact page, or call or text 843-603-3134.'
+    };
+  }
+  // text/plain keeps this a "simple" request, so the browser does not send a CORS preflight,
+  // which Apps Script web apps cannot answer. redirect follow matches the Chip v2 widget.
+  const resp = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+    redirect: 'follow'
+  });
+  return resp.json();
+}
+
+form?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!form) return;
+  const fd = new FormData(form);
+  const payload = {
+    action: 'submit',
+    full_name: String(fd.get('full_name') || '').trim(),
+    email: String(fd.get('email') || '').trim(),
+    website_url: String(fd.get('website_url') || '').trim(),
+    business_name: String(fd.get('business_name') || '').trim(),
+    business_type: String(fd.get('business_type') || '').trim(),
+    city: String(fd.get('city') || '').trim(),
+    zip: String(fd.get('zip') || '').trim(),
+    role: String(fd.get('role') || '').trim(),
+    is_owner_or_employee: String(fd.get('is_owner_or_employee') || ''),
+    authorized_attestation: fd.get('authorized_attestation') === 'yes',
+    phone: String(fd.get('phone') || '').trim(),
+    note: String(fd.get('note') || '').trim(),
+    website_confirm: String(fd.get('website_confirm') || '')
+  };
+
+  if (submitBtn) submitBtn.disabled = true;
+  showStatus('info', 'Checking your request…');
+  try {
+    const out = await postJson(payload);
+    if (out.ok && out.request_id) {
+      activeRequestId = out.request_id;
+      showStatus(out.is_webmail ? 'warn' : 'ok', out.message || 'Request received. Enter the 6-digit code we emailed you to continue.');
+      if (verifyEmailEl) verifyEmailEl.textContent = payload.email;
+      if (verifyPanel) verifyPanel.hidden = false;
+      codeInput?.focus();
+    } else {
+      if (verifyPanel) verifyPanel.hidden = true;
+      showStatus('err', out.message || 'We could not accept this request. Please check your details and try again.');
+    }
+  } catch {
+    showStatus('err', 'We could not reach the Site Health Check right now. Please try again in a few minutes, or call or text 843-603-3134.');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+});
+
+verifyForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!activeRequestId || !codeInput) return;
+  if (verifyBtn) verifyBtn.disabled = true;
+  showStatus('info', 'Verifying your code…');
+  try {
+    const out = await postJson({
+      action: 'verify',
+      request_id: activeRequestId,
+      code: codeInput.value.trim()
+    });
+    if (out.ok) {
+      showStatus(out.status === 'webmail_hold' ? 'warn' : 'ok', out.message || 'Email verified. Thank you.');
+      if (verifyPanel) verifyPanel.hidden = true;
+    } else {
+      showStatus('err', out.message || 'We could not verify that code. Please check it and try again.');
+    }
+  } catch {
+    showStatus('err', 'We could not reach the Site Health Check right now. Please try again in a few minutes, or call or text 843-603-3134.');
+  } finally {
+    if (verifyBtn) verifyBtn.disabled = false;
+  }
+});
+
+resendBtn?.addEventListener('click', async () => {
+  if (!activeRequestId) return;
+  resendBtn.disabled = true;
+  showStatus('info', 'Preparing a fresh verification code…');
+  try {
+    const out = await postJson({ action: 'resend', request_id: activeRequestId });
+    showStatus(out.ok ? 'ok' : 'err', out.message || (out.ok ? 'We emailed you a new 6-digit code. Please use the newest one.' : 'We couldn\'t send a new code. Please try again.'));
+  } catch {
+    showStatus('err', 'We could not reach the Site Health Check right now. Please try again in a few minutes, or call or text 843-603-3134.');
+  } finally {
+    resendBtn.disabled = false;
+  }
+});
+</script>
+
+<style>
+.on-marsh{background:var(--marsh);color:var(--oyster)}
+.head{padding:56px 0}
+.head-inner{max-width:780px}
+.eyebrow{font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--copper);margin:0 0 12px}
+.head h1{font-size:52px;margin-bottom:16px}
+.lead{font-size:18px;line-height:1.6;margin:0;opacity:.92}
+.hc-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:32px;align-items:start}
+.hc-card,.hc-info-card{padding:32px}
+.hc-card h2{font-size:30px;margin-bottom:8px}
+.hc-sub{color:var(--sage);font-size:15px;margin:0 0 20px}
+.hc-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hc-city-zip{grid-template-columns:1.4fr 1fr}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px;margin-bottom:16px}
+input[type="text"],input[type="email"],input[type="url"],input[type="tel"],select{
+  font-family:var(--sans);font-size:16px;padding:10px 12px;border:1px solid var(--border);
+  border-radius:var(--r);background:#fff;color:var(--marsh);width:100%;
+}
+.opt{font-weight:400;color:var(--sage);font-size:13px}
+.hc-fieldset{border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;margin:0 0 16px}
+.hc-fieldset legend{font-weight:600;font-size:15px;padding:0 6px}
+.hc-inline{display:inline-flex;flex-direction:row;align-items:center;gap:8px;margin:4px 20px 4px 0;font-weight:500}
+.hc-check{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;font-size:14px;line-height:1.45}
+.hc-check input{margin-top:3px;flex:0 0 auto}
+.hc-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hc-privacy{font-size:13px;color:var(--sage);margin:12px 0 0}
+.hc-status{margin-top:20px;padding:14px 16px;border-radius:var(--r);font-size:15px;font-weight:600;border:1px solid transparent}
+.hc-status-info{background:#eef2f7;border-color:#b8c7d9;color:#1d3557}
+.hc-status-ok{background:#e8f5e9;border-color:#81c784;color:#1b5e20}
+.hc-status-warn{background:#fff8e1;border-color:#ffb74d;color:#6d4c00}
+.hc-status-err{background:#fdecea;border-color:#e57373;color:#8e1b1b}
+.hc-verify{margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.hc-verify h3{font-size:22px;margin-bottom:8px}
+.hc-verify-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.hc-verify-row label{margin:0;min-width:160px;flex:1 1 160px}
+.hc-info-card h3{font-size:24px;margin-bottom:6px}
+.hc-info-card ul{margin:0 0 16px;padding-left:20px;line-height:1.6}
+.hc-note{font-size:14px;color:var(--sage);margin:0}
+@media(max-width:860px){
+  .head h1{font-size:36px}
+  .hc-grid,.hc-row,.hc-city-zip{grid-template-columns:1fr}
+  .hc-card,.hc-info-card{padding:20px}
+}
+/* CD-261227-1 QA D1: hide the floating "Chat with Chip" launcher on /health-check/ only.
+   This stylesheet is linked only by this page, so other pages keep the launcher.
+   :global is required because the launcher is rendered by the shared layout, which is not edited.
+   display:none removes it from view, from pointer hit-testing, and from the tab order.
+   The earlier rule that narrowed form controls is removed, so the fields are full width again.
+   Gary can choose to bring the launcher back by removing this rule. */
+:global(#chip-launch){display:none !important}
+</style>
