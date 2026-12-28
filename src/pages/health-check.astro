@@ -1,25 +1,20 @@
 ---
 import Layout from '../layouts/Layout.astro';
-// CD-261227-1: Internal test staging page for the free Site Health Check.
-// Draft route: noindex, not linked from nav, excluded from sitemap (src/draft.mjs).
-// Draft copy from Hemingway (December 27, 2026) is in place; Gary approves final copy before launch.
-// Endpoint is configurable via data-endpoint or ?endpoint= for local mock testing.
-const DEFAULT_ENDPOINT = import.meta.env.PUBLIC_HEALTH_CHECK_ENDPOINT || '';
+import { HEALTH_CHECK_ENDPOINT } from '../health-check.mjs';
+// CD-261227-1: Launch candidate for the free Site Health Check (draft PR #27, do not merge before Gary's approval).
+// Launch wording (title, eyebrow, description) is Hemingway's, health_check_launch_copy.md section 3, word for word.
+// The hero line is unchanged. Indexable at launch: /health-check/ removed from DRAFT_ROUTES (src/draft.mjs).
+// Backend URL: src/health-check.mjs (empty until the live Apps Script deployment exists).
+// ?endpoint= stays a localhost-only override for the local mock backend.
+const DEFAULT_ENDPOINT = HEALTH_CHECK_ENDPOINT;
 ---
 <Layout
-  title="Site Health Check (Test) · Cookie Dough Digital"
-  description="Internal test staging page for the Cookie Dough Digital free Site Health Check."
-  noindex={true}
+  title="Free Site Health Check · Cookie Dough Digital"
+  description="Get a free, plain-English check of your website's security, speed, mobile layout, links, forms, and email basics from Cookie Dough Digital."
 >
-<section class="hc-banner" role="note">
-  <div class="container">
-    <p><strong>INTERNAL TEST BUILD · DRAFT COPY · NOT LIVE.</strong> Email sending is disabled. Draft page copy (Hemingway) is ready for review. The live scorecard (Webster) is pending.</p>
-  </div>
-</section>
-
 <section class="head on-marsh">
   <div class="container head-inner">
-    <p class="eyebrow">Free Site Health Check (Test)</p>
+    <p class="eyebrow">Free Site Health Check</p>
     <h1>Check your website fundamentals</h1>
     <p class="lead">Not much is free 2026 except this website review. Request a plain-English check of your website's security, speed, mobile layout, links, forms, and email basics. Built for business owners and their teams.</p>
   </div>
@@ -196,7 +191,7 @@ async function postJson(payload: Record<string, unknown>) {
       ok: false,
       // Developer hint only on a local preview; visitors see Hemingway's final text.
       message: isLocal
-        ? '[TEST MODE] No backend endpoint is configured on this static preview yet. Pass ?endpoint=http://127.0.0.1:4491 to test against the local mock server.'
+        ? '[TEST MODE] No backend endpoint is configured on this static preview yet. Pass ?endpoint=http://127.0.0.1:4591 to test against the local mock server.'
         : 'The free Site Health Check is not available right now. Please use our contact page, or call or text 843-603-3134.'
     };
   }
@@ -293,8 +288,6 @@ resendBtn?.addEventListener('click', async () => {
 </script>
 
 <style>
-.hc-banner{background:#fff3cd;border-bottom:2px solid var(--copper);color:var(--marsh);padding:12px 0;font-size:14px}
-.hc-banner p{margin:0}
 .on-marsh{background:var(--marsh);color:var(--oyster)}
 .head{padding:56px 0}
 .head-inner{max-width:780px}

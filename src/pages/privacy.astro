@@ -5,6 +5,7 @@ import Layout from '../layouts/Layout.astro';
 // CLD-14 Chip v2 (Dec 23, 2026): chatbot sections replaced with Hemingway's final draft, approved by Gary Dec 23, 2026
 // (Google Doc 1P1t1IBI6TN7W5BdddFaMBDyzTjlBiVAkOiDkImw5iMw), word for word. Contact form, Health Check and Your choices unchanged.
 // PRIVACY_EFFECTIVE_DATE must match the real production deploy date; change it here (one spot) if the deploy is on another day.
+// CD-261227-1 launch candidate: Health Check wording updated; this date is NOT changed yet. Set it to the actual go-live day before deploy.
 const PRIVACY_EFFECTIVE_DATE = 'December 27, 2026';
 ---
 <Layout title="Privacy Policy · Cookie Dough Digital" description="How Cookie Dough Digital handles the details you share through our website, our chatbot Chip, and our lead forms.">
@@ -38,8 +39,10 @@ const PRIVACY_EFFECTIVE_DATE = 'December 27, 2026';
 <h3>Our contact form</h3>
 <p>If you use the contact form on our website, we collect the information you enter and send it to PayMeGPT and a Google Sheet so we can follow up.</p>
 <h3>Free Site Health Check</h3>
-<p>A dedicated Health Check form is not live yet. A Health Check request through the chatbot uses the same questions listed above. The website address is optional for other requests but required for a Health Check.</p>
-<p>When a Health Check form launches, we expect it to ask for your name, work email, website address, business name, business type, city and ZIP, your role, whether you own the business, an authorization, and optionally a phone number and a note. We will update this page if those fields change. We also plan to keep a shared log of every Health Check request, including requests we decline.</p>
+<p>A Health Check request through the chatbot uses the same questions listed above. The website address is optional for other requests but required for a Health Check.</p>
+<p>If you use our free Site Health Check form, we collect your name, work email, website address, business name, business type or industry, city and ZIP, your role, whether you own or work for the business, and your authorization to review the website. A phone number and a note are optional.</p>
+<p>The form runs on a Google Apps Script program in Cookie Dough Digital's own Google account. We keep a log of every Health Check request in a Google Sheet in our Google Drive, including requests we decline. We use that log to handle your request, follow up, and limit repeat or abusive requests.</p>
+<p>We email you a 6-digit code to verify your email address. After verification, we check the public website you submitted. To do that, we send the website address to Google PageSpeed Insights and look up its public DNS records through Google. We then email you the report as a PDF. We may send one follow-up email about a day later. We skip that follow-up if you have already replied to us or booked a call. To do that, the program checks whether you have emailed us back or booked a call on our calendar.</p>
 <p>If you use a personal webmail address, such as Gmail, Yahoo, Outlook, Hotmail, AOL, or iCloud, the request is reviewed with you before any free scan runs.</p>
 <h3>Call booking</h3>
 <p>If you choose to schedule a call, booking happens through our Google Calendar booking page. That booking page is on Google's own site and uses Google's own cookies under Google's privacy policy.</p>
@@ -51,16 +54,16 @@ const PRIVACY_EFFECTIVE_DATE = 'December 27, 2026';
 <li>Respond to your request</li>
 <li>Help you schedule a free call through our Google Calendar booking page</li>
 <li>See whether we are a good fit, including a check against work we do not take on (commercial construction and home builders)</li>
-<li>Run the free Site Health Check on the website you submit, once that process launches, including email verification when needed</li>
+<li>Run the free Site Health Check on the website you submit, including verifying your email address and emailing your report</li>
 <li>Keep a record of requests so we can follow up</li>
 <li>Understand where you found us (when you share that) and which page on our site you chatted from</li>
 </ul>
-<p>We do not use your information to send marketing emails or to show you ads.</p>
+<p>We do not add you to a marketing email list or use your information to show you ads. If you request a free Site Health Check, we may send one follow-up email about your report.</p>
 <p>Booking confirmations are sent automatically by Google Calendar. For other requests submitted through the chatbot, the only immediate acknowledgement is the message you see in the chat, and a person at Cookie Dough Digital follows up by hand.</p>
 <h2>Who processes it</h2>
 <p>These companies process information so we can handle your request:</p>
 <ul>
-<li><strong>Google</strong>, through Cookie Dough Digital's own Google account: a Google Apps Script program (with temporary Google cache for abuse-prevention counters) that runs our chatbot Chip, a Google Sheet in our Google Drive that saves agreed lead details from the chatbot (as well as leads from the contact form and, when it launches, the Health Check form), and our Google Calendar booking page for scheduling calls</li>
+<li><strong>Google</strong>, through Cookie Dough Digital's own Google account: a Google Apps Script program (with temporary Google cache for abuse-prevention counters) that runs our chatbot Chip, a Google Sheet in our Google Drive that saves agreed lead details from the chatbot (as well as leads from the contact form), a Google Apps Script program and Google Sheet that run the Health Check form and store its requests, Gmail for sending Health Check emails, Google PageSpeed Insights and Google Public DNS for checking the submitted website, and our Google Calendar booking page for scheduling calls</li>
 <li><strong>OpenAI</strong>, which receives the messages you type in the chat only to generate Chip's reply (see <a href="https://openai.com/policies/privacy-policy/">OpenAI's Privacy Policy</a>)</li>
 <li><strong>PayMeGPT</strong>, which runs our website contact form, contact records, and lead pipeline. PayMeGPT stores form data in the United States.</li>
 </ul>
