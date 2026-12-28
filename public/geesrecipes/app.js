@@ -287,7 +287,7 @@ async function browse() {
     document.getElementById('retry').onclick = () => { state.error=null; browse(); };
     return;
   }
-  const top = state.types.slice(0, 10);
+  const top = state.types;
   let html = `<div class="screen"><div class="topbar">${wordmark()}${roleChip()}</div>
    <div class="search ${state.q ? 'active' : ''}">${ic.search}<label class="sr-only" for="q">Search recipes or ingredients</label><input id="q" type="search" placeholder="Search recipes or ingredients" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></div>
    ${isAdmin() && !window.GEES_PREVIEW ? `<div style="padding:0 20px 4px"><button type="button" class="reload" id="reload-fixture">Refresh from sheet</button></div>` : ''}
